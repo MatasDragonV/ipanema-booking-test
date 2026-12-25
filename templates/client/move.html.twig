@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}Перенос записи{% endblock %}
+{% block body %}
+<p><a href="{{ path('my') }}">К моим записям</a></p>
+<h1>Перенос записи</h1>
+<p class="lead-sm">{{ calendar.title }}. Сейчас: {{ booking.startsAt|ru('d MMMM, HH:mm', calendar.timezone) }}. Прежнее место освободится, только когда закрепится новое.</p>
+{{ m.days(days, date, 'my_move', {id: booking.id}) }}
+<h2>{{ date|ru('EEEE, d MMMM') }} <span class="mute small fw-normal">время {{ calendar.timezone|tzname }}</span></h2>
+<form method="post" class="slots">{{ m.csrf() }}{% for s in days[date] %}
+{% if s.bookable and s.startsAt != booking.startsAt %}<button class="slot" name="at" value="{{ s.key }}">{{ m.slot_text(s) }}</button>{% elseif s.startsAt == booking.startsAt %}<div class="slot no"><b class="text-decoration-none">{{ s.startsAt|date('H:i', false) }}</b><span>ваша запись сейчас</span></div>
+{% else %}<div class="slot no">{{ m.slot_text(s) }}</div>{% endif %}
+{% else %}<div class="mute">В этот день записи нет.</div>{% endfor %}</form>
+{% endblock %}

@@ -1,0 +1,13 @@
+monolog:
+    handlers:
+        main:
+            type: rotating_file
+            path: '%kernel.logs_dir%/%kernel.environment%.log'
+            level: info
+            max_files: 14
+            channels: ['!event', '!doctrine']
+
+when@test:
+    monolog:
+        handlers:
+            main: { type: 'null' }

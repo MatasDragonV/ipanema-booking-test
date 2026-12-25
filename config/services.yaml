@@ -1,0 +1,19 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        bind:
+            string $otpTestCode: '%env(OTP_TEST_CODE)%'
+            string $defaultWebhookUrl: '%env(WEBHOOK_URL)%'
+
+    App\:
+        resource: ../src/
+        exclude: [../src/Kernel.php, ../src/Entity/, ../src/Enum/, ../src/Message/, ../src/Exception/]
+
+when@test:
+    services:
+        _defaults: { autowire: true, public: true, bind: { string $otpTestCode: '%env(OTP_TEST_CODE)%', string $defaultWebhookUrl: '%env(WEBHOOK_URL)%' } }
+        App\Service\BookingService: ~
+        App\Service\Availability: ~
+        App\Service\OtpService: ~
+        App\MessageHandler\DeliverWebhookHandler: { autoconfigure: true }

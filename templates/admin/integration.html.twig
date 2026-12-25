@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}Интеграция{% endblock %}
+{% block width %}wide{% endblock %}
+{% block body %}
+<h1>Интеграция</h1><p class="lead-sm">О каждой записи, переносе и отмене сервис сообщает внешней системе через webhook.</p>
+<form method="post" class="box">{{ m.csrf() }}<label class="form-label" for="url">Адрес внешней системы</label>
+<div class="link-row"><input class="form-control" id="url" name="url" type="url" maxlength="500" placeholder="https://crm.example.ru/webhook" value="{{ calendar.webhookUrl }}"><button class="btn btn-primary">Сохранить</button></div>
+<div class="form-text">Пусто: события уходят во встроенную <a href="{{ path('demo_crm') }}">имитацию внешней системы</a>.</div>
+<details class="mt-3"><summary>Проверка подписи</summary><p class="small mt-2 mb-1">Заголовок <code>X-Signature</code> содержит <code>sha256=</code> и HMAC-SHA256 тела запроса с этим ключом:</p><code>{{ calendar.webhookSecret }}</code></details></form>
+<section class="box"><div class="d-flex flex-wrap gap-2 align-items-center mb-2"><h2 class="me-auto mb-0">Последние события</h2>
+<form method="post" action="{{ path('integration_test') }}">{{ m.csrf() }}<button class="btn btn-sm btn-outline-primary">Отправить тестовое</button></form></div>
+{% if deliveries %}<div class="tbl"><table class="table align-middle"><thead><tr><th>Время</th><th>Событие</th><th>Состояние</th><th>Попыток</th><th></th></tr></thead><tbody>
+{% for d in deliveries %}<tr><td class="text-nowrap">{{ d.createdAt|date('d.m H:i:s', calendar.timezone) }}</td><td><details><summary>{{ d.event }}</summary><pre>{{ d.body }}</pre></details></td>
+<td>{% if d.status.value == 'delivered' %}<span class="tag">Доставлено, {{ d.responseCode }}</span>{% elseif d.status.value == 'failed' %}<span class="tag bad">Не доставлено</span>{% else %}<span class="tag gray">{{ d.attempts ? 'Повторяем' : 'В очереди' }}</span>{% endif %}{% if d.lastError %}<div class="small mute">{{ d.lastError }}</div>{% endif %}</td>
+<td>{{ d.attempts }}</td><td>{% if d.status.value == 'failed' %}<form method="post" action="{{ path('integration_resend', {id: d.id}) }}">{{ m.csrf() }}<button class="btn btn-sm btn-outline-primary">Повторить</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="mute mb-0">Событий еще не было.</p>{% endif %}</section>
+{% endblock %}

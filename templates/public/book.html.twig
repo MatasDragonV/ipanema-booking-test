@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}Запись: {{ calendar.title }}{% endblock %}
+{% block body %}
+<p><a href="{{ path('calendar', back) }}">Выбрать другое время</a></p>
+<h1>{{ calendar.title }}</h1>
+<div class="box"><div class="time fs-5">{{ slot.startsAt|ru('EEEE, d MMMM') }}, {{ slot.startsAt|date('H:i', false) }}-{{ slot.endsAt|date('H:i', false) }}</div>
+<div class="mt-1">{{ m.tag(slot.format) }} {{ slot.title }}{% if slot.format.value == 'group' %} <span class="mute">свободно {{ slot.free }} из {{ slot.capacity }}</span>{% endif %}</div>
+<div class="mute small mt-1">Время {{ calendar.timezone|tzname }}</div></div>
+<form method="post" class="box">{{ m.csrf() }}
+{% if app.user %}
+    <p>Запишем вас как <b>{{ app.user.fullName }}</b>, {{ app.user.phone|phone }}.</p><button class="btn btn-primary w-100">Записаться</button>
+{% else %}
+    {{ m.field('first_name', 'Имя', form, 'required maxlength="100" autocomplete="given-name"') }}
+    {{ m.field('last_name', 'Фамилия', form, 'required maxlength="100" autocomplete="family-name"') }}
+    {{ m.field('phone', 'Телефон', form, 'required type="tel" autocomplete="tel" placeholder="+7 999 123-45-67"', 'Место закрепится за вами после ввода кода.') }}
+    {{ m.consent() }}
+    <button class="btn btn-primary w-100">Получить код</button>
+{% endif %}
+</form>
+{% endblock %}

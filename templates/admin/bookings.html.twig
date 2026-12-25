@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}Записи клиентов{% endblock %}
+{% block width %}wide{% endblock %}
+{% block body %}
+<div class="d-flex flex-wrap gap-2 align-items-center mb-3"><h1 class="me-auto mb-0">{{ past ? 'История записей' : 'Записи клиентов' }}</h1>
+{% if calendar.code %}<a class="btn btn-primary btn-sm" href="{{ path('admin_book') }}">Записать клиента</a>{% endif %}
+<a class="btn btn-outline-secondary btn-sm" href="{{ path('admin_export') }}">Скачать CSV</a>
+<a class="btn btn-outline-secondary btn-sm" href="{{ path('admin_bookings', past ? {} : {view: 'past'}) }}">{{ past ? 'Предстоящие' : 'История' }}</a></div>
+{% for date, times in groups %}
+<section class="box"><h2>{{ date|ru('EEEE, d MMMM') }}</h2>
+{% for time, list in times %}{% set cap = capacity[date ~ time]|default(null) %}
+{% if not past %}<div class="d-flex flex-wrap gap-2 align-items-center pt-2"><span class="time">{{ time }}</span>{{ m.tag(list[0].format) }}<span>{{ list[0].title }}</span>
+{% if list[0].format.value == 'group' or list|length > 1 %}<span class="mute small">{{ cap ? 'занято ' ~ list|length ~ ' из ' ~ cap : 'записано ' ~ list|length }}</span>{% endif %}
+{% if cap is null %}<span class="tag gray">вне текущего расписания</span>{% endif %}</div>{% endif %}
+{% for b in list %}<div class="item py-2"><div class="main">{% if past %}<span class="time">{{ time }}</span> {% endif %}{{ b.fullName }} <a class="text-nowrap ms-1" href="tel:{{ b.client.phone }}">{{ b.client.phone|phone }}</a></div>
+{% if past %}<span class="tag {{ b.active ? 'gray' : 'bad' }}">{{ b.active ? 'Прошла' : (b.cancelledBy == 'admin' ? 'Отменили вы' : 'Отменил клиент') }}</span>
+{% elseif b.editable %}<form method="post" action="{{ path('admin_cancel', {id: b.id}) }}" onsubmit="return confirm('Отменить запись клиента?')">{{ m.csrf() }}<button class="btn btn-sm btn-outline-danger">Отменить</button></form>{% endif %}</div>{% endfor %}
+{% endfor %}</section>
+{% else %}<div class="box">{% if past %}История пока пуста.{% elseif calendar.code %}<p>Предстоящих записей нет. Отправьте клиентам ссылку на календарь:</p>{% include 'admin/_link.html.twig' %}{% else %}Сначала <a href="{{ path('admin_schedule') }}">настройте расписание</a>, и появится ссылка для клиентов.{% endif %}</div>{% endfor %}
+{% endblock %}

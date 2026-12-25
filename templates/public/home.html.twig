@@ -1,0 +1,7 @@
+{% extends 'base.html.twig' %}
+{% block body %}
+<h1 class="mt-3">Запись клиентов по одной ссылке</h1>
+<p class="lead-sm">Отметьте, когда работаете, и отправьте ссылку клиентам. Свободные места пересчитываются сами.</p>
+<div class="d-flex gap-2 flex-wrap mb-4"><a class="btn btn-primary" href="{{ path('register') }}">Создать календарь</a><a class="btn btn-outline-primary" href="{{ path('login') }}">Войти по телефону</a></div>
+<div class="box"><h2>Вы клиент?</h2><p class="mb-0">Откройте ссылку, которую вам прислали, и выберите время. Свои записи можно посмотреть, перенести или отменить после <a href="{{ path('login') }}">входа</a>.</p></div>
+{% endblock %}

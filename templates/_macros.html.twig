@@ -1,0 +1,33 @@
+{% macro csrf() %}<input type="hidden" name="_token" value="{{ csrf_token('app') }}">{% endmacro %}
+
+{% macro field(name, label, form, attrs = '', hint = '') %}
+<div class="mb-3">
+    <label class="form-label" for="f-{{ name }}">{{ label }}</label>
+    <input class="form-control" id="f-{{ name }}" name="{{ name }}" value="{{ form[name]|default('') }}" {{ attrs|raw }}>
+    {% if hint %}<div class="form-text">{{ hint }}</div>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro consent() %}
+<div class="form-check mb-3"><input class="form-check-input" type="checkbox" id="consent" name="consent" value="1" required>
+<label class="form-check-label" for="consent">Согласен на <a href="{{ path('privacy') }}" target="_blank">обработку персональных данных</a></label></div>
+{% endmacro %}
+
+{# Лента дат. route + params: куда вести при выборе дня #}
+{% macro days(days, date, route, params) %}
+<nav class="days" aria-label="Выбор даты">
+    {% for d, slots in days %}
+        {% set free = slots|filter(s => s.bookable)|length %}
+        <a class="day {{ d == date ? 'on' }} {{ free ? '' : 'off' }}" href="{{ path(route, params|merge({date: d})) }}" {{ d == date ? 'aria-current="date"' }}>
+            <small>{{ d|ru('EEEEEE') }}</small><b>{{ d|ru('d') }}</b><small>{{ free ? d|ru('MMM')|replace({'.': ''}) : (slots ? 'мест нет' : 'закрыто') }}</small></a>
+    {% endfor %}
+</nav>
+{% endmacro %}
+
+{% macro slot_text(s) %}
+<b>{{ s.startsAt|date('H:i', false) }}</b>
+<span>{{ s.title ?: s.format.label }}</span>
+{% if not s.bookable %}<span>{{ s.free == 0 and not s.blocked ? 'мест нет' : 'недоступно' }}</span>
+{% elseif s.format.value == 'group' %}<span>{{ s.free == 1 ? 'осталось 1 место' : 'свободно ' ~ plural(s.free, 'место', 'места', 'мест') }}</span>{% endif %}
+{% endmacro %}
+{% macro tag(format) %}<span class="tag {{ format.value }}">{{ format.label }}</span>{% endmacro %}

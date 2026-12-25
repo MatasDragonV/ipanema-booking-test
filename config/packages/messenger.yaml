@@ -1,0 +1,14 @@
+framework:
+    messenger:
+        failure_transport: failed
+        transports:
+            # Очередь лежит в той же базе: запись и webhook сохраняются одной транзакцией
+            webhooks:
+                dsn: 'doctrine://default'
+                options: { queue_name: webhooks, auto_setup: false, use_notify: false }
+                retry_strategy: { max_retries: 3, delay: 5000, multiplier: 4, jitter: 0 }
+            failed:
+                dsn: 'doctrine://default'
+                options: { queue_name: failed, auto_setup: false, use_notify: false }
+        routing:
+            App\Message\DeliverWebhook: webhooks

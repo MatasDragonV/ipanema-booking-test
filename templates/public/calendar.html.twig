@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}{{ calendar.title }}: онлайн-запись{% endblock %}
+{% block body %}
+<h1>{{ calendar.title }}</h1><p class="lead-sm">Выберите дату и время. Занятие длится 60 минут.</p>
+{{ m.days(days, date, 'calendar', {code: calendar.code}) }}
+<h2>{{ date|ru('EEEE, d MMMM') }} <span class="mute small fw-normal">время {{ calendar.timezone|tzname }}</span></h2>
+{% if days[date] %}
+<div class="slots">{% for s in days[date] %}
+    {% if s.bookable %}<a class="slot" href="{{ path('book', {code: calendar.code, at: s.key}) }}">{{ m.slot_text(s) }}</a>
+    {% else %}<div class="slot no">{{ m.slot_text(s) }}</div>{% endif %}
+{% endfor %}</div>
+{% else %}<div class="box mb-0">В этот день записи нет. Выберите другую дату.</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,8 @@
+.git
+var
+vendor
+.env.local
+.phpunit.cache
+.env.local.php
+assets
+install.php

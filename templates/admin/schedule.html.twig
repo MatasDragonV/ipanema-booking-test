@@ -1,0 +1,61 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}Расписание{% endblock %}
+{% block width %}wide{% endblock %}
+{% block body %}
+<h1>{{ calendar.code ? 'Расписание' : 'Когда вы работаете?' }}</h1>
+{% if calendar.code %}<div class="box mt-3"><h2>Ссылка для клиентов</h2>{% include 'admin/_link.html.twig' %}</div>
+{% else %}<p class="lead-sm">Мы уже отметили будни с 10:00 до 18:00. Поправьте, если нужно, и сохраните: появится ссылка для клиентов.</p>{% endif %}
+<form method="post" id="schedule">{{ m.csrf() }}
+<div class="box"><div id="days"></div></div>
+<div class="box"><h2>Настройки</h2><div class="row g-3">
+<div class="col-md-5"><label class="form-label" for="bn">Название бизнеса</label><input class="form-control" id="bn" name="business_name" maxlength="150" value="{{ settings.business_name }}"></div>
+<div class="col-md-4"><label class="form-label" for="tz">Часовой пояс</label><select class="form-select" id="tz" name="timezone">{% for z in timezones|merge(settings.timezone in timezones ? [] : [settings.timezone]) %}<option {{ z == settings.timezone ? 'selected' }}>{{ z }}</option>{% endfor %}</select></div>
+<div class="col-md-3"><label class="form-label" for="hz">Запись открыта</label><select class="form-select" id="hz" name="horizon">{% for h in constant('App\\Entity\\Calendar::HORIZONS') %}<option value="{{ h }}" {{ h == settings.horizon ? 'selected' }}>на {{ plural(h, 'день', 'дня', 'дней') }}</option>{% endfor %}</select></div></div></div>
+<button class="btn btn-primary mb-4">{{ calendar.code ? 'Сохранить расписание' : 'Сохранить и получить ссылку' }}</button></form>
+{% if calendar.code %}
+<section class="box" id="closed"><h2>Выходные и отпуск</h2>
+{% for p in calendar.closedPeriods %}<div class="item py-2"><div class="main"><span class="time">{{ p.dateFrom|ru('d MMMM y') }}{{ p.dateTo != p.dateFrom ? ' - ' ~ p.dateTo|ru('d MMMM y') }}</span> <span class="mute">{{ p.reason }}</span></div>
+<form method="post" action="{{ path('admin_reopen', {id: p.id}) }}">{{ m.csrf() }}<button class="btn btn-sm btn-outline-secondary">Открыть запись</button></form></div>{% endfor %}
+<form method="post" action="{{ path('admin_close') }}" class="row g-2 align-items-end mt-1">{{ m.csrf() }}
+<div class="col-6 col-md-3"><label class="form-label" for="cf">С</label><input class="form-control" type="date" id="cf" name="from" required></div>
+<div class="col-6 col-md-3"><label class="form-label" for="ct">По (включительно)</label><input class="form-control" type="date" id="ct" name="to"></div>
+<div class="col-md-4"><label class="form-label" for="cr">Комментарий для себя</label><input class="form-control" id="cr" name="reason" maxlength="100"></div>
+<div class="col-md-2"><button class="btn btn-outline-primary w-100">Закрыть</button></div></form></section>
+{% endif %}
+<template id="iv"><div class="iv">
+<div><label>Начало</label><input class="form-control" type="time" data-n="start" required></div>
+<div><label>Конец</label><input class="form-control" type="time" data-n="end" required></div>
+<div class="fmt"><label>Формат</label><select class="form-select" data-n="format"><option value="individual">Индивидуально</option><option value="group">Группа</option></select></div>
+<div class="cap"><label>Мест</label><input class="form-control" type="number" data-n="capacity" min="2" max="100"></div>
+<div class="ttl"><label>Название (необязательно)</label><input class="form-control" data-n="title" maxlength="100"></div>
+<div class="del"><button type="button" class="btn btn-outline-secondary w-100" aria-label="Удалить интервал">Удалить</button></div></div></template>
+{% endblock %}
+{% block js %}<script>
+const DAYS={{ days|json_encode|raw }},ROWS={{ intervals|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP'))|raw }},root=document.getElementById('days');
+let n=0;
+function add(day,d){
+  const list=root.querySelector(`[data-day="${day}"] .list`),el=document.getElementById('iv').content.firstElementChild.cloneNode(true),i=n++;
+  el.querySelectorAll('[data-n]').forEach(f=>{f.name=`intervals[${i}][${f.dataset.n}]`;f.id=`iv${i}-${f.dataset.n}`;f.previousElementSibling.htmlFor=f.id;f.value=d[f.dataset.n]??''});
+  const w=document.createElement('input');w.type='hidden';w.name=`intervals[${i}][weekday]`;w.value=day;el.append(w);
+  const fmt=el.querySelector('[data-n=format]'),cap=el.querySelector('[data-n=capacity]');
+  const sync=()=>{const g=fmt.value==='group';el.classList.toggle('solo',!g);cap.disabled=!g;cap.required=g;if(g&&!(cap.value>1))cap.value=10};
+  fmt.onchange=sync;sync();
+  el.querySelector('.del button').onclick=()=>{el.remove();mark(day)};
+  list.append(el);mark(day);return el}
+function read(day){return [...root.querySelectorAll(`[data-day="${day}"] .iv`)].map(el=>Object.fromEntries([...el.querySelectorAll('[data-n]')].map(f=>[f.dataset.n,f.value])))}
+function mark(day){const s=root.querySelector(`[data-day="${day}"]`),on=!!s.querySelector('.iv');s.querySelector('.form-check-input').checked=on;s.querySelector('.tools').hidden=!on;s.querySelector('.offtxt').hidden=on}
+function next(day){const l=read(day).at(-1);if(!l||!l.end)return{start:'10:00',end:'18:00',format:'individual'};
+  const h=Math.min(+l.end.slice(0,2)||23,22),m=l.end.slice(3);return{start:`${String(h).padStart(2,'0')}:${m}`,end:`${String(h+1).padStart(2,'0')}:${m}`,format:l.format,capacity:l.capacity}}
+for(const [d,name] of Object.entries(DAYS)){
+  const s=document.createElement('section');s.className='wd';s.dataset.day=d;
+  s.innerHTML=`<header><div class="form-check form-switch m-0"><input class="form-check-input" type="checkbox" role="switch" id="d${d}"><label class="form-check-label fw-semibold" for="d${d}">${name}</label></div><span class="mute small offtxt">Выходной</span><span class="tools"><button type="button" class="btn btn-sm btn-link p-0 me-3">Добавить интервал</button><button type="button" class="btn btn-sm btn-link p-0">Скопировать на другие рабочие дни</button></span></header><div class="list"></div>`;
+  root.append(s);
+  const [more,copy]=s.querySelectorAll('.tools button');
+  s.querySelector('.form-check-input').onchange=e=>{if(e.target.checked)add(d,next(d));else{s.querySelector('.list').replaceChildren();mark(d)}};
+  more.onclick=()=>add(d,next(d)).querySelector('input').focus();
+  copy.onclick=()=>{const src=read(d);for(const o of Object.keys(DAYS))if(o!==d&&root.querySelector(`[data-day="${o}"] .iv`)){root.querySelector(`[data-day="${o}"] .list`).replaceChildren();src.forEach(x=>add(o,x))}};
+  mark(d)}
+ROWS.forEach(r=>DAYS[r.weekday]&&add(r.weekday,r));
+{% if not calendar.code and not error %}{const z=Intl.DateTimeFormat().resolvedOptions().timeZone,t=document.getElementById('tz');if([...t.options].some(o=>o.value===z))t.value=z}{% endif %}
+</script>{% endblock %}

@@ -1,0 +1,11 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}Код подтверждения{% endblock %}
+{% block body %}
+<h1>Введите код</h1><p class="lead-sm">Подтвердите номер {{ pending.phone|phone }}.{% if test_code %} Тестовый код: <b>{{ test_code }}</b>.{% endif %}</p>
+<form method="post" class="box">{{ m.csrf() }}
+<label class="form-label" for="code">Код из 4 цифр</label>
+<input class="form-control code-input mb-3" id="code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{4}" maxlength="4" required autofocus>
+<button class="btn btn-primary w-100">{{ pending.type == 'booking' ? 'Подтвердить запись' : 'Войти' }}</button></form>
+<form method="post" class="text-center">{{ m.csrf() }}<button class="btn btn-link" name="resend" value="1">Отправить код еще раз</button></form>
+{% endblock %}

@@ -1,0 +1,8 @@
+/vendor/
+/var/
+/.env.local
+/.env.*.local
+/.env.local.php
+/assets/
+/.phpunit.cache/
+/public/bundles/

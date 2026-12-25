@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+{% block title %}Имитация внешней системы{% endblock %}
+{% block width %}wide{% endblock %}
+{% block body %}
+<p><a href="{{ path('integration') }}">К настройкам интеграции</a></p>
+<h1>Внешняя система (имитация)</h1><p class="lead-sm">Здесь видно только то, что пришло через webhook с верной подписью. Базу записей эта страница не читает.</p>
+<section class="box"><h2>Записи глазами внешней системы</h2>
+{% if deals %}<div class="tbl"><table class="table align-middle"><thead><tr><th>Клиент</th><th>Телефон</th><th>Начало</th><th>Занятие</th><th>Статус</th></tr></thead><tbody>
+{% for d in deals %}<tr><td>{{ d.client.first_name }} {{ d.client.last_name }}</td><td class="text-nowrap">{{ d.client.phone|phone }}</td><td class="text-nowrap">{{ d.booking.starts_at|ru('d MMM, HH:mm', calendar.timezone) }}</td><td>{{ d.booking.title ?? (d.booking.format == 'group' ? 'Группа' : 'Индивидуально') }}</td><td><span class="tag {{ d.booking.status == 'active' ? '' : 'bad' }}">{{ d.booking.status == 'active' ? (d.event == 'booking.rescheduled' ? 'Перенесена' : 'Активна') : 'Отменена' }}</span></td></tr>{% endfor %}
+</tbody></table></div>{% else %}<p class="mute mb-0">Записей пока не приходило.</p>{% endif %}</section>
+<section class="box"><h2>Принятые события</h2>{% for r in receipts %}<div class="item py-2"><div class="main"><details><summary>{{ r.receivedAt|date('d.m H:i:s', calendar.timezone) }}, {{ r.event }}</summary><pre>{{ r.body }}</pre></details></div></div>{% else %}<p class="mute mb-0">Пусто.</p>{% endfor %}</section>
+{% endblock %}

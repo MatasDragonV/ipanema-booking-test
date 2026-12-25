@@ -1,0 +1,21 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}Мои записи{% endblock %}
+{% block body %}
+{% if done and upcoming|filter(b => b.id ~ '' == done)|length %}<div class="alert alert-success" role="status">Вы записаны. Ждем вас!</div>{% endif %}
+<h1>Мои записи</h1>
+<section class="box mt-3"><h2>Предстоящие</h2>
+{% for b in upcoming %}{% set tz = b.calendar.timezone %}
+<article class="item"><div class="main"><div class="time">{{ b.startsAt|ru('EEEEEE, d MMMM', tz) }}, {{ b.startsAt|date('H:i', tz) }}-{{ b.endsAt|date('H:i', tz) }} <span class="mute small fw-normal">{{ tz|tzname }}</span></div>
+<div>{{ b.calendar.title }}{{ b.title ? ', ' ~ b.title }}</div>{{ m.tag(b.format) }}</div>
+{% if b.editable %}<div class="acts"><a class="btn btn-sm btn-outline-secondary" href="{{ path('my_ics', {id: b.id}) }}">В календарь</a>
+{% if b.calendar.code %}<a class="btn btn-sm btn-outline-primary" href="{{ path('my_move', {id: b.id}) }}">Перенести</a>{% endif %}
+<form method="post" action="{{ path('my_cancel', {id: b.id}) }}" onsubmit="return confirm('Отменить запись?')">{{ m.csrf() }}<button class="btn btn-sm btn-outline-danger">Отменить</button></form></div>
+{% else %}<span class="tag gray">Уже началась</span>{% endif %}</article>
+{% else %}<p class="mute mb-0">Пока пусто. Чтобы записаться, откройте ссылку на календарь, которую вам прислали.</p>{% endfor %}</section>
+{% if history %}<section class="box"><h2>История</h2>
+{% for b in history %}{% set tz = b.calendar.timezone %}
+<article class="item"><div class="main"><div>{{ b.startsAt|ru('d MMMM y', tz) }}, {{ b.startsAt|date('H:i', tz) }}</div><div class="mute">{{ b.calendar.title }}{{ b.title ? ', ' ~ b.title }}</div></div>
+<span class="tag {{ b.active ? 'gray' : 'bad' }}">{{ b.active ? 'Прошла' : (b.cancelledBy == 'admin' ? 'Отменил администратор' : 'Отменена вами') }}</span></article>
+{% endfor %}</section>{% endif %}
+{% endblock %}

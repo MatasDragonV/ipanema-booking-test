@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>{% block title %}Онлайн-запись{% endblock %}</title>
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="{{ asset('assets/bootstrap.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('assets/app.css') }}?2">
+</head>
+<body>
+{% set r = app.request.attributes.get('_route') %}
+<header class="top"><nav class="in" aria-label="Основное меню">
+    <a class="brand" href="{{ path('home') }}">Онлайн-запись</a>
+    {% if app.user %}
+        {% if app.user.calendar %}
+            <a href="{{ path('admin_bookings') }}" class="{{ r in ['admin_bookings', 'admin_book'] ? 'on' }}">Записи</a>
+            <a href="{{ path('admin_schedule') }}" class="{{ r == 'admin_schedule' ? 'on' }}">Расписание</a>
+            <a href="{{ path('integration') }}" class="{{ r in ['integration', 'demo_crm'] ? 'on' }}">Интеграция</a>
+        {% endif %}
+        <a href="{{ path('my') }}" class="{{ r in ['my', 'my_move'] ? 'on' }}">Мои записи</a>
+        <form method="post" action="{{ path('logout') }}"><input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}"><button class="btn btn-sm btn-link text-secondary p-0">Выйти</button></form>
+    {% else %}
+        <a href="{{ path('login') }}" class="ms-auto {{ r == 'login' ? 'on' }}">Войти</a>
+    {% endif %}
+</nav></header>
+<main class="wrap {% block width %}{% endblock %}">
+    {% for type, messages in app.flashes %}{% for m in messages %}<div class="alert alert-{{ type }}" role="status">{{ m }}</div>{% endfor %}{% endfor %}
+    {% if error is defined and error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+    {% block body %}{% endblock %}
+</main>
+{% if test_code %}<footer class="foot">Демонстрационный режим: код подтверждения всегда {{ test_code }}. Не вводите настоящие персональные данные.</footer>{% endif %}
+{% block js %}{% endblock %}
+</body>
+</html>

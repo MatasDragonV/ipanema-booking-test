@@ -1,0 +1,14 @@
+security:
+    providers:
+        users: { entity: { class: App\Entity\User, property: phone } }
+    firewalls:
+        dev: { pattern: ^/assets/, security: false }
+        main:
+            lazy: true
+            provider: users
+            custom_authenticators: [App\Security\PhoneAuthenticator]
+            entry_point: App\Security\PhoneAuthenticator
+            logout: { path: logout, target: login, enable_csrf: true }
+    access_control:
+        - { path: ^/admin, roles: ROLE_ADMIN }
+        - { path: ^/my, roles: ROLE_USER }

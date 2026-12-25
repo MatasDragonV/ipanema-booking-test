@@ -1,0 +1,14 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}Регистрация{% endblock %}
+{% block body %}
+<h1>Создайте календарь</h1><p class="lead-sm">Дальше останется подтвердить телефон и проверить рабочие часы.</p>
+<form method="post" class="box">{{ m.csrf() }}
+{{ m.field('first_name', 'Имя', form, 'required maxlength="100" autocomplete="given-name"') }}
+{{ m.field('last_name', 'Фамилия', form, 'required maxlength="100" autocomplete="family-name"') }}
+{{ m.field('phone', 'Телефон', form, 'required type="tel" autocomplete="tel" placeholder="+7 999 123-45-67"') }}
+{{ m.field('business_name', 'Название бизнеса (необязательно)', form, 'maxlength="150" autocomplete="organization"', 'Клиенты увидят его вместо вашего имени.') }}
+{{ m.consent() }}
+<button class="btn btn-primary w-100">Получить код</button></form>
+<p class="text-center">Уже есть календарь? <a href="{{ path('login') }}">Войдите</a></p>
+{% endblock %}

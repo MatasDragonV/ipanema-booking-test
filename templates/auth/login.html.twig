@@ -1,0 +1,10 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}Вход{% endblock %}
+{% block body %}
+<h1>Вход по телефону</h1><p class="lead-sm">Для администраторов и клиентов.</p>
+<form method="post" class="box">{{ m.csrf() }}
+{{ m.field('phone', 'Телефон', {phone: phone}, 'required type="tel" autocomplete="tel" placeholder="+7 999 123-45-67" autofocus') }}
+<button class="btn btn-primary w-100">Получить код</button></form>
+<p class="text-center">Хотите принимать записи? <a href="{{ path('register') }}">Создайте календарь</a></p>
+{% endblock %}

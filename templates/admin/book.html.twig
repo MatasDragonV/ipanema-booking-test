@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+{% import '_macros.html.twig' as m %}
+{% block title %}Записать клиента{% endblock %}
+{% block body %}
+<p><a href="{{ path('admin_bookings') }}">К записям</a></p>
+<h1>Записать клиента</h1><p class="lead-sm">Если клиент позвонил или пришел. Код подтверждения не нужен, запись появится в его кабинете.</p>
+{{ m.days(days, date, 'admin_book', {}) }}
+<form method="post" action="{{ path('admin_book', {date: date}) }}" class="box">{{ m.csrf() }}
+<h2>{{ date|ru('EEEE, d MMMM') }}</h2>
+<div class="slots mb-3">{% for s in days[date] %}
+{% if s.bookable %}<label class="slot"><input class="form-check-input float-end" type="radio" name="at" value="{{ s.key }}" required {{ form.at|default('') == s.key ? 'checked' }}>{{ m.slot_text(s) }}</label>
+{% else %}<div class="slot no">{{ m.slot_text(s) }}</div>{% endif %}{% else %}<div class="mute">В этот день записи нет.</div>{% endfor %}</div>
+{{ m.field('first_name', 'Имя', form, 'required maxlength="100"') }}
+{{ m.field('last_name', 'Фамилия', form, 'required maxlength="100"') }}
+{{ m.field('phone', 'Телефон', form, 'required type="tel" placeholder="+7 999 123-45-67"') }}
+<button class="btn btn-primary w-100">Записать</button></form>
+{% endblock %}

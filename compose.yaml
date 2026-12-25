@@ -1,0 +1,35 @@
+# docker compose up --build, затем http://localhost:8080
+x-app: &app
+  build: { context: ., dockerfile: docker/Dockerfile, target: app }
+  image: booking-app
+  environment: &env
+    APP_ENV: prod
+    APP_SECRET: ${APP_SECRET:-local-demo-secret}
+    DATABASE_URL: postgresql://booking:booking@db:5432/booking?serverVersion=16&charset=utf8
+    OTP_TEST_CODE: "0000"
+    WEBHOOK_URL: http://web/demo/crm/webhook
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment: { POSTGRES_USER: booking, POSTGRES_PASSWORD: booking, POSTGRES_DB: booking }
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck: { test: [CMD-SHELL, pg_isready -U booking -h 127.0.0.1], interval: 2s, timeout: 3s, retries: 30 }
+  init:
+    <<: *app
+    command: sh -c "php bin/console doctrine:migrations:migrate -n && php bin/console app:demo:seed"
+    depends_on: { db: { condition: service_healthy } }
+  app:
+    <<: *app
+    depends_on: { init: { condition: service_completed_successfully } }
+  worker:
+    <<: *app
+    command: php bin/console messenger:consume webhooks --time-limit=3600 --memory-limit=128M
+    restart: always
+    depends_on: { init: { condition: service_completed_successfully } }
+  web:
+    build: { context: ., dockerfile: docker/Dockerfile, target: web }
+    ports: ["${PORT:-8080}:80"]
+    depends_on: [app]
+
+volumes: { db: {} }

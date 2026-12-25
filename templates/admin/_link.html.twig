@@ -1,0 +1,4 @@
+{% set link = url('calendar', {code: calendar.code}) %}
+<div class="link-row"><input class="form-control" readonly value="{{ link }}" aria-label="Ссылка на календарь" onfocus="this.select()">
+<button type="button" class="btn btn-primary" onclick="const i=this.previousElementSibling;i.select();(navigator.clipboard?.writeText(i.value)??Promise.reject()).catch(()=>document.execCommand('copy')).then(()=>{this.textContent='Скопировано';setTimeout(()=>this.textContent='Скопировать',1500)})">Скопировать</button>
+<a class="btn btn-outline-primary" href="{{ link }}" target="_blank">Открыть</a></div>
